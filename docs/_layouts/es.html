@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The music — Monkey Academy (1984)</title>
+<title>{{ page.title }} — Monkey Academy (1984)</title>
 <style>
 :root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
   --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
@@ -82,41 +82,6 @@ footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
 .galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
 audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
 </style>
-<div class="w"><nav class="top"><a href="index.html">Home</a><a href="GETTING-STARTED.html">Start</a><a href="THE-GAME.html">The game</a><a href="THE-CARTRIDGE.html">The cartridge</a><a href="THE-CODE.html">The code</a><a href="THE-MUSIC.html" style=color:var(--tinta)>The music</a><a href="FINDINGS.html">Findings</a><a href="OPEN-QUESTIONS.html">Open questions</a><a href="es/LA-MUSICA.html" style="margin-left:auto;color:var(--oro)">Castellano</a></nav>
-<h1 id="the-music">The music</h1>
-<p>Everything you hear here comes from running the cartridge&#x27;s own sound engine (<code>SUENA</code>, 0x796F, and <code>SONIDO_YA</code>, 0x78E7, which hands it the channels; the interrupt calls it at 0x4045) on an emulated Z80, frame by frame at 60 per second, just as the game calls it. What the engine writes to the PSG is turned into sound with an AY-3-8910 (<code>tools/musica.py</code>). Each MP3 is the whole piece up to where it starts again, plus 8 seconds of the repeat fading out; those that do not repeat end where the engine ends.</p>
-<h2 id="checked-against-openmsx">Checked against openMSX</h2>
-<p>The PSG writes have been compared frame by frame with those of openMSX (C-BIOS MSX1 japonés). In every frame the PSG ends up the same:</p>
-<ul><li>the menu tune (0x91), whole, 518 frames;</li><li>track 0x9E, whole, 1,405 frames, which no routine asks for with an <code>ld a</code> but is in the table.</li></ul>
-<p>The timbre is not checked: it is a textbook AY-3-8910, not a recording of the emulator. The probes are <code>tools/omsx_psg.tcl</code> and <code>tools/coteja_psg.py</code>.</p>
-<h2 id="how-a-piece-is-asked-for">How a piece is asked for</h2>
-<p><code>SONIDO_YA</code> takes the number in A. Below 0x91 it is an effect and uses a single channel (C, 0xE026); from 0x91 to 0x9C it uses two channels and from 0x9D up all three. The engine never writes the PSG mixer (register 7): start-up leaves it set, and here it starts from that same value, 0xB8. Tracks 0x9E and 0x9F last 23 seconds and no routine asks for them with an <code>ld a</code>, and 0xA1, which the game asks for on the title screen, is really silence: two frames and nothing to play, the same in openMSX.</p>
-<h2 id="the-tunes">The tunes</h2>
-<p><b>The menu tune</b> (0x91)</p>
-<p>Asked for by <code>ESTADO_18_OPCION</code> y <code>LEVEL_SELECT_TECLA</code>; lasts 8.6 s.</p>
-<audio controls preload="none" src="audio/musica_91.mp3?v=c9b2e19a"></audio>
-<p><b>The READY count and the background tune</b> (0x93)</p>
-<p>Asked for by <code>READY_CUENTA</code>; la partida la relanza en 0x44B1; lasts 6.5 s.</p>
-<audio controls preload="none" src="audio/musica_93.mp3?v=55843129"></audio>
-<p><b>The card against the hidden digit</b> (0x95)</p>
-<p>Asked for by <code>TARJETA_COMPARA_CIFRA</code>; lasts 3.6 s.</p>
-<audio controls preload="none" src="audio/musica_95.mp3?v=907a2c39"></audio>
-<p><b>The balloons</b> (0x97)</p>
-<p>Asked for by <code>GLOBO_MONTA</code>; lasts 4.3 s.</p>
-<audio controls preload="none" src="audio/musica_97.mp3?v=1ec26abe"></audio>
-<p><b>Stage cleared</b> (0x99)</p>
-<p>Asked for by <code>ESTADO_16_FASE_SUPERADA</code>; lasts 6.4 s.</p>
-<audio controls preload="none" src="audio/musica_99.mp3?v=c7f403f8"></audio>
-<p><b>The card reaches the top</b> (0x9B)</p>
-<p>Asked for by <code>TARJETA_SUBE_LLEGA</code>; es también la música de fondo cuando el mono lleva la respuesta; lasts 4.3 s.</p>
-<audio controls preload="none" src="audio/musica_9B.mp3?v=48aa95fa"></audio>
-<p><b>Game over</b> (0x9D)</p>
-<p>Asked for by <code>GAME_OVER</code>; lasts 3.9 s.</p>
-<audio controls preload="none" src="audio/musica_9D.mp3?v=34e7deaa"></audio>
-<p><b>A long track in the table</b> (0x9E)</p>
-<p>Asked for by ninguna llamada directa: está en la tabla de pistas (0x7A7B); lasts 23.4 s.</p>
-<audio controls preload="none" src="audio/musica_9E.mp3?v=096f3c50"></audio>
-<p><b>Another long track in the table</b> (0x9F)</p>
-<p>Asked for by ninguna llamada directa: está en la tabla de pistas (0x7A7B); lasts 23.4 s.</p>
-<audio controls preload="none" src="audio/musica_9F.mp3?v=7c618a0f"></audio>
-<footer><p><em>Monkey Academy</em> was published by Konami in 1984 for the MSX; its catalogue number is RC-702. The cartridge signs itself three times, all in plain tiles: the <b>KONAMI</b> that rises at boot, the <b>©Konami 1984</b> under the title and the one at the foot of the scoreboard. There are no credits and no initials anywhere in the binary. All rights in the game remain with their holders. This is preservation, study and documentation work.</p></footer></div>
+<div class="w"><nav class="top"><a href="index.html"{% if page.name == "index.md" %} style=color:var(--tinta){% endif %}>Portada</a><span style="opacity:.35">|</span><a href="EL-JUEGO.html"{% if page.name == "EL-JUEGO.md" %} style=color:var(--tinta){% endif %}>El juego</a><a href="LAS-IMAGENES.html"{% if page.name == "LAS-IMAGENES.md" %} style=color:var(--tinta){% endif %}>Lo que el cartucho dibuja</a><a href="LA-MUSICA.html"{% if page.name == "LA-MUSICA.md" %} style=color:var(--tinta){% endif %}>La m&#250;sica</a><span style="opacity:.35">|</span><a href="CURIOSIDADES.html"{% if page.name == "CURIOSIDADES.md" %} style=color:var(--tinta){% endif %}>Curiosidades</a><span style="opacity:.35">|</span><a href="POR-DENTRO.html"{% if page.name == "POR-DENTRO.md" %} style=color:var(--tinta){% endif %}>Por dentro</a><a href="../{% case page.name %}{% when "EL-JUEGO.md" %}THE-GAME.html{% when "LAS-IMAGENES.md" %}THE-PICTURES.html{% when "LA-MUSICA.md" %}THE-MUSIC.html{% when "CURIOSIDADES.md" %}CURIOSITIES.html{% when "POR-DENTRO.md" %}UNDER-THE-HOOD.html{% else %}index.html{% endcase %}" style="margin-left:auto;color:var(--oro)">English</a></nav>
+{{ content }}
+<footer><p><em>Monkey Academy</em> lo publico Konami en 1984 para MSX; su numero de catalogo es RC-702. El cartucho firma tres veces, y las tres en tiles corrientes: el <b>KONAMI</b> que sube al arrancar, el <b>©Konami 1984</b> bajo el titulo y el del pie del marcador. No hay creditos ni iniciales en ninguna parte del binario. Todos los derechos sobre el juego siguen siendo de sus titulares. Este trabajo es de preservacion, estudio y documentacion.</p></footer></div>
